@@ -72,6 +72,25 @@ export default function LabReports() {
     }
   };
 
+  const downloadReport = async (report) => {
+    setSaveError('');
+    try {
+      const response = await api.get(`/lab-reports/${report._id}/download`, { responseType: 'blob' });
+      const url = URL.createObjectURL(response.data);
+      const link = document.createElement('a');
+      const disposition = response.headers['content-disposition'];
+      const filenameMatch = disposition?.match(/filename="?([^"]+)"?/i);
+      link.href = url;
+      link.download = filenameMatch?.[1] || `lab-report-${report._id}.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      setSaveError(error.response?.data?.message || 'Unable to download the lab report.');
+    }
+  };
+
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
@@ -106,7 +125,15 @@ export default function LabReports() {
                   <td className="px-4 py-3">
                     <div className="flex gap-2">
                       {r.status === 'Ready' && (
-                        <button className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg" title="Download"><Download size={14} /></button>
+                        <button
+                          type="button"
+                          onClick={() => downloadReport(r)}
+                          aria-label={`Download ${r.testName} lab report`}
+                          className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg"
+                          title="Download"
+                        >
+                          <Download size={14} />
+                        </button>
                       )}
                       {user.role !== 'patient' && (
                         <>
