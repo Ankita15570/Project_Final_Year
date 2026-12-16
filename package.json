@@ -1,0 +1,13 @@
+{
+  "name": "caresync-healthcare-management",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "npm run dev:client",
+    "dev:client": "npm --prefix frontend run dev",
+    "dev:server": "npm --prefix backend run dev",
+    "build": "npm --prefix frontend run build",
+    "lint": "npm --prefix frontend run lint",
+    "seed": "npm --prefix backend run seed"
+  }
+}
