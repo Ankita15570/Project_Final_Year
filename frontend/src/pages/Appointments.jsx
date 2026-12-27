@@ -35,8 +35,9 @@ export default function Appointments() {
     load();
     api.get('/users?role=doctor').then(r => setDoctors(r.data))
       .catch(error => setSaveError(error.response?.data?.message || 'Unable to load doctors.'));
-    if (user.role !== 'patient') api.get('/users?role=patient').then(r => setPatients(r.data));
-  }, [user.role]);
+    if (user?.role !== 'patient') api.get('/users?role=patient').then(r => setPatients(r.data))
+      .catch(() => {});
+  }, [user?.role]);
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
 

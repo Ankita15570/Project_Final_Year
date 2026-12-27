@@ -20,9 +20,9 @@ export default function Prescriptions() {
     .catch(error => setSaveError(error.response?.data?.message || 'Unable to load prescriptions.'));
   useEffect(() => {
     load();
-    if (user.role !== 'patient') api.get('/users?role=doctor').then(r => setDoctors(r.data));
-    if (user.role !== 'patient') api.get('/users?role=patient').then(r => setPatients(r.data));
-  }, [user.role]);
+    if (user?.role !== 'patient') api.get('/users?role=doctor').then(r => setDoctors(r.data)).catch(() => {});
+    if (user?.role !== 'patient') api.get('/users?role=patient').then(r => setPatients(r.data)).catch(() => {});
+  }, [user?.role]);
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
   const setMed = (i, k, v) => setForm(f => {
@@ -80,18 +80,21 @@ export default function Prescriptions() {
   };
 
   const print = (p) => {
+    const escape = (str) => String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     const w = window.open('', '_blank');
+    if (!w) return;
     w.document.write(`<html><head><title>Prescription</title></head><body style="font-family:sans-serif;padding:20px">
       <h2>CareSync - Prescription</h2>
-      <p><b>Patient:</b> ${p.patient?.name} | <b>Doctor:</b> ${p.doctor?.name}</p>
+      <p><b>Patient:</b> ${escape(p.patient?.name)} | <b>Doctor:</b> ${escape(p.doctor?.name)}</p>
       <p><b>Date:</b> ${formatDate(p.date)}</p>
       <hr/><h3>Medications</h3>
       <table border="1" cellpadding="8" style="border-collapse:collapse;width:100%">
         <tr><th>Medicine</th><th>Dosage</th><th>Frequency</th></tr>
-        ${p.medications.map(m => `<tr><td>${m.name}</td><td>${m.dosage}</td><td>${m.frequency}</td></tr>`).join('')}
+        ${p.medications.map(m => `<tr><td>${escape(m.name)}</td><td>${escape(m.dosage)}</td><td>${escape(m.frequency)}</td></tr>`).join('')}
       </table>
-      ${p.notes ? `<p><b>Notes:</b> ${p.notes}</p>` : ''}
+      ${p.notes ? `<p><b>Notes:</b> ${escape(p.notes)}</p>` : ''}
     </body></html>`);
+    w.document.close();
     w.print();
   };
 

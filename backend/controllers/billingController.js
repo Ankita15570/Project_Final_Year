@@ -13,16 +13,24 @@ exports.getAll = async (req, res) => {
 
 exports.create = async (req, res) => {
   try {
-    const bill = await Billing.create(req.body);
+    const { patient, amount, date, status, description } = req.body;
+    const bill = await Billing.create({ patient, amount, date, status, description });
     await bill.populate('patient', 'name email phone');
     res.status(201).json(bill);
-  } catch (err) { res.status(500).json({ message: err.message }); }
+  } catch (err) {
+    const status = err.name === 'ValidationError' || err.name === 'CastError' ? 400 : 500;
+    res.status(status).json({ message: err.message });
+  }
 };
 
 exports.update = async (req, res) => {
   try {
-    const bill = await Billing.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true })
-      .populate('patient', 'name email phone');
+    const { patient, amount, date, status, description } = req.body;
+    const bill = await Billing.findByIdAndUpdate(
+      req.params.id,
+      { patient, amount, date, status, description },
+      { new: true, runValidators: true }
+    ).populate('patient', 'name email phone');
     if (!bill) return res.status(404).json({ message: 'Bill not found' });
     res.json(bill);
   } catch (err) {

@@ -20,9 +20,9 @@ export default function LabReports() {
     .catch(error => setSaveError(error.response?.data?.message || 'Unable to load lab reports.'));
   useEffect(() => {
     load();
-    if (user.role !== 'patient') api.get('/users?role=patient').then(r => setPatients(r.data));
-    if (user.role === 'admin') api.get('/users?role=doctor').then(r => setDoctors(r.data));
-  }, [user.role]);
+    if (user?.role !== 'patient') api.get('/users?role=patient').then(r => setPatients(r.data)).catch(() => {});
+    if (user?.role === 'admin') api.get('/users?role=doctor').then(r => setDoctors(r.data)).catch(() => {});
+  }, [user?.role]);
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
 
@@ -87,7 +87,18 @@ export default function LabReports() {
       document.body.removeChild(link);
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (error) {
-      setSaveError(error.response?.data?.message || 'Unable to download the lab report.');
+      // Response is a blob when responseType is 'blob', parse it to get the error message
+      if (error.response?.data instanceof Blob) {
+        try {
+          const text = await error.response.data.text();
+          const json = JSON.parse(text);
+          setSaveError(json.message || 'Unable to download the lab report.');
+        } catch {
+          setSaveError('Unable to download the lab report.');
+        }
+      } else {
+        setSaveError(error.response?.data?.message || 'Unable to download the lab report.');
+      }
     }
   };
 

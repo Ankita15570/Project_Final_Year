@@ -10,10 +10,12 @@ export default function Analytics() {
   const [appointments, setAppointments] = useState([]);
   const [users, setUsers] = useState([]);
   const [filter, setFilter] = useState('appointments');
+  const [error, setError] = useState('');
 
   useEffect(() => {
     Promise.all([api.get('/billing'), api.get('/appointments'), api.get('/users')])
-      .then(([b, a, u]) => { setBills(b.data); setAppointments(a.data); setUsers(u.data); });
+      .then(([b, a, u]) => { setBills(b.data); setAppointments(a.data); setUsers(u.data); })
+      .catch(err => setError(err.response?.data?.message || 'Unable to load analytics data.'));
   }, []);
 
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -51,6 +53,8 @@ export default function Analytics() {
         <h1 className="text-2xl font-bold text-gray-800">Reports & Analytics</h1>
         <p className="text-gray-500 text-sm mt-1">Overview of system performance</p>
       </div>
+
+      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
 
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
         {kpis.map(k => (
